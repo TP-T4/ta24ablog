@@ -1,58 +1,227 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TA-24A Blog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A blog built with Laravel 13, Breeze, Tailwind CSS 4 and daisyUI. The database is MariaDB, which runs in Docker.
 
-## About Laravel
+This guide takes you from an empty computer to the blog running in your browser. The commands are for Windows (PowerShell or the VS Code terminal).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Install the programs
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Install these first. After installing each one, **close and reopen the terminal** so it finds the new program.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Program | What it is for | Download |
+| --- | --- | --- |
+| VS Code | Code editor | https://code.visualstudio.com |
+| Git | Downloading (cloning) the project | https://git-scm.com/downloads |
+| PHP 8.4 or newer | Runs Laravel | https://windows.php.net/download (VS17 x64 **Thread Safe** zip) |
+| Composer | Installs the PHP packages | https://getcomposer.org/Composer-Setup.exe |
+| Bun | Installs the JavaScript packages and builds the CSS | https://bun.sh |
+| Docker Desktop | Runs the MariaDB database | https://www.docker.com/products/docker-desktop |
 
-## Learning Laravel
+VS Code, Git and Docker Desktop are normal installers: click "Next" until done.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### PHP
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Download the **VS17 x64 Thread Safe** zip of PHP 8.4 (or newer).
+2. Unzip it to `C:\php`, so that `C:\php\php.exe` exists.
+3. Add `C:\php` to PATH: Start menu → "Edit the system environment variables" → **Environment Variables** → under "User variables" select `Path` → **Edit** → **New** → type `C:\php` → OK on every window.
+4. Open a new terminal and check:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php -v
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Composer
 
-## Contributing
+Run `Composer-Setup.exe`. When it asks for the PHP path, choose `C:\php\php.exe`. Check it in a new terminal:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer -V
+```
 
-## Code of Conduct
+### Bun
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Run this in PowerShell:
 
-## Security Vulnerabilities
+```bash
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Check it in a new terminal:
 
-## License
+```bash
+bun -v
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 2. Turn on the PHP extensions (php.ini)
+
+PHP comes without a `php.ini` file. Make one from the development template:
+
+```bash
+copy C:\php\php.ini-development C:\php\php.ini
+```
+
+Open `C:\php\php.ini` in VS Code:
+
+```bash
+code C:\php\php.ini
+```
+
+Find each line below and **remove the `;` at the start** so it is turned on:
+
+```ini
+extension_dir = "ext"
+extension=curl
+extension=fileinfo
+extension=intl
+extension=mbstring
+extension=openssl
+extension=pdo_mysql
+extension=zip
+```
+
+Save the file, open a new terminal and check that they are loaded:
+
+```bash
+php -m
+```
+
+The list must contain `curl`, `fileinfo`, `intl`, `mbstring`, `openssl`, `pdo_mysql` and `zip`.
+
+## 3. Clone the project
+
+Go to the folder where you keep your projects (for example `C:\git`) and clone the repository:
+
+```bash
+cd C:\git
+```
+
+```bash
+git clone https://github.com/TP-T4/ta24ablog.git
+```
+
+```bash
+cd ta24ablog
+```
+
+Open the project in VS Code:
+
+```bash
+code .
+```
+
+Run all the next commands in this folder (VS Code: **Terminal → New Terminal**).
+
+## 4. Install the dependencies
+
+PHP packages (creates the `vendor` folder):
+
+```bash
+composer install
+```
+
+JavaScript packages (creates the `node_modules` folder):
+
+```bash
+bun install
+```
+
+## 5. Create the .env file
+
+The `.env` file holds the settings for your computer. It is not in Git, so make it from the example:
+
+```bash
+copy .env.example .env
+```
+
+Generate the application key (fills in `APP_KEY` in `.env`):
+
+```bash
+php artisan key:generate
+```
+
+The database settings in `.env.example` already match the Docker database, so you do not need to change them:
+
+```ini
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=33062
+DB_DATABASE=blog
+DB_USERNAME=root
+DB_PASSWORD=example
+```
+
+## 6. Create the database
+
+Start **Docker Desktop** and wait until it says it is running. Then start the database (the first time it downloads MariaDB, which takes a minute):
+
+```bash
+docker compose up -d
+```
+
+Create the tables:
+
+```bash
+php artisan migrate
+```
+
+If you get "Connection refused", the database is still starting. Wait 10 seconds and run `php artisan migrate` again.
+
+Optional: add a test user (`test@example.com`, password `password`):
+
+```bash
+php artisan db:seed
+```
+
+## 7. Start the project
+
+```bash
+composer run dev
+```
+
+This starts the Laravel server, the queue worker and Vite (which builds the CSS and JavaScript) together. Keep this terminal open while you work. Stop it with `Ctrl + C`.
+
+Open the blog in the browser:
+
+**http://localhost:8000**
+
+## Every next time
+
+When everything is installed, starting the project again only needs:
+
+1. Start Docker Desktop.
+2. In the project folder:
+
+```bash
+docker compose up -d
+```
+
+```bash
+composer run dev
+```
+
+3. Open http://localhost:8000
+
+After pulling new changes from Git, also run:
+
+```bash
+composer install
+```
+
+```bash
+bun install
+```
+
+```bash
+php artisan migrate
+```
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| `php`, `composer` or `bun` is "not recognized" | Close and reopen the terminal (or VS Code). If it still fails, check that the program's folder is in PATH. |
+| `composer install` complains about a missing extension (`ext-...`) | Turn that extension on in `C:\php\php.ini` (step 2) and open a new terminal. |
+| `could not find driver` | `extension=pdo_mysql` is not turned on in `php.ini`. |
+| `No application encryption key has been specified` | Run `php artisan key:generate`. |
+| `SQLSTATE[HY000] [2002]` / connection refused | Docker Desktop is not running, or the database is still starting. Run `docker compose up -d` and wait a few seconds. |
+| `Vite manifest not found` | `composer run dev` is not running. Start it, or run `bun run build` once. |
