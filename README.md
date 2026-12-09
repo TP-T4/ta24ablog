@@ -166,7 +166,7 @@ php artisan migrate
 
 If you get "Connection refused", the database is still starting. Wait 10 seconds and run `php artisan migrate` again.
 
-Optional: add a test user (`test@example.com`, password `password`):
+Fill the database with example posts (1000 random posts), so the home page has something to show:
 
 ```bash
 php artisan db:seed
@@ -183,6 +183,22 @@ This starts the Laravel server, the queue worker and Vite (which builds the CSS 
 Open the blog in the browser:
 
 **http://localhost:8000**
+
+## Using the blog
+
+| Page | Address | Who can see it |
+| --- | --- | --- |
+| Home page: posts as cards, newest first, 20 per page | http://localhost:8000 | Everyone |
+| One post ("Loe edasi" on a card) | http://localhost:8000/posts/1 | Everyone |
+| Post admin: list, add, edit and delete posts | http://localhost:8000/admin/posts | Logged-in users |
+
+To use the admin, create an account first: click **Registreeru** in the menu (or open http://localhost:8000/register). After logging in, the menu shows **Haldus → Postitused** and **Uus postitus**.
+
+To see all routes and their names:
+
+```bash
+php artisan route:list
+```
 
 ## Every next time
 
